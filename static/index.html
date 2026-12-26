@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffc933">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Intersect</title>
+<style>
+:root{--y:#ffc933;--blue:#3a4cf0;--mint:#5fcf9a;--coral:#ff6b57;--bg:#f2f2ef;--ink:#111;--mut:#666;--soft:#e4e4e0;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--gap:28px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;font:15px/1.35 system-ui,Segoe UI,Roboto,sans-serif;color:var(--ink);text-align:left;background:var(--bg) url(/img/page-bg.jpg) center/cover fixed}
+button{font:inherit;color:inherit;cursor:pointer;text-align:left}
+.ic{flex:none;vertical-align:-3px}
+/* header */
+header{position:sticky;top:0;z-index:10;background:var(--y);padding:10px 14px;border-bottom:2px solid var(--ink);display:flex;gap:10px;align-items:center}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.3px;display:flex;gap:6px;align-items:center;margin-right:auto}
+.seg{display:flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{white-space:nowrap;border:0;background:#fff;padding:6px 10px;display:flex;gap:6px;align-items:center;font-weight:600}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button:active{background:#bbb;color:var(--ink)}
+.who{display:flex;gap:10px;align-items:center}
+.who select{white-space:nowrap;font:inherit;border:2px solid var(--ink);border-radius:8px;background:#fff;padding:6px;max-width:150px}
+main{max-width:780px;margin:0 auto;padding:14px 14px 120px}main.wide{max-width:1080px}
+/* the one card style */
+.card{background:#fff;border:2px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);padding:14px;margin:0 4px 14px 0}
+.tap{cursor:pointer}.tap:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+/* sections: same gap everywhere */
+.sec{display:flex;gap:8px;align-items:center;font-weight:800;font-size:17px;margin:var(--gap) 0 12px}
+main>.sec:first-child{margin-top:var(--gap)}
+.hero{position:relative;border:2px solid var(--ink);border-radius:8px;overflow:hidden;box-shadow:4px 4px 0 var(--ink);margin:0 4px 0 0;min-height:130px;background:#333 center/cover}
+.hero .in{background:rgba(17,17,17,.62);color:#fff;padding:18px 16px;display:flex;gap:14px;align-items:center;min-height:130px}
+.hero h1{margin:0;font-size:24px;line-height:1.15;overflow-wrap:anywhere}.hero .sub{opacity:.9}
+.photo{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#ccc;flex:none}
+.photo.sm{width:40px;height:40px;border-color:var(--ink)}.photo.md{width:48px;height:48px;border-color:var(--ink)}
+.bw{filter:grayscale(1)}.av{position:relative;display:inline-block;flex:none;cursor:pointer;border-radius:50%;line-height:0}.av:active{transform:scale(.94)}.av .cam{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--y);border:2px solid var(--ink);color:var(--ink);display:flex;align-items:center;justify-content:center}.gmap{width:100%;height:230px;border:2px solid var(--ink);border-radius:8px;display:block;background:#e4e4e0}
+.t{font-weight:700;overflow-wrap:anywhere}.m{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;align-items:center}.row.top{align-items:flex-start}.grow{flex:1;min-width:0}
+.k{font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+.big{font-size:28px;font-weight:800;line-height:1.1;white-space:nowrap}
+.up{color:var(--ok)}.down{color:var(--bad)}.warnc{color:var(--warn)}
+.chip{display:inline-flex;gap:4px;align-items:center;border:1.5px solid var(--ink);border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700;background:#fff;white-space:nowrap}
+.chip.dark{background:var(--blue);color:#fff}
+/* buttons */
+.btn{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;background:var(--blue);color:#fff;border:2px solid var(--ink);border-radius:8px;padding:12px;font-weight:700;box-shadow:3px 3px 0 var(--ink)}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.btn.sm{width:auto;padding:7px 10px;display:inline-flex;flex:none}
+.btn:active,.pick button:active,.back:active{transform:translate(3px,3px);box-shadow:none;background:#9a9a9a;color:#000}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pick button{border:2px solid var(--ink);background:#fff;border-radius:8px;padding:7px 10px;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.pick button.on{background:var(--blue);color:#fff}
+.back{display:inline-flex;gap:4px;align-items:center;background:none;border:0;font-weight:700;padding:6px 0;margin-bottom:6px}
+.back:active{box-shadow:none}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:2px solid var(--ink);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar>div{max-width:780px;margin:0 auto;display:flex;gap:10px}
+input,textarea{font:inherit;width:100%;border:2px solid var(--ink);border-radius:8px;padding:9px;background:#fff;margin-top:8px}
+/* visual bits */
+.pips{display:inline-flex;gap:2px}.pips i{width:7px;height:12px;border:1.5px solid var(--ink);border-radius:2px}.pips i.f{background:var(--ink)}
+.stack{display:flex;height:22px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff}
+.stack i{display:block;height:100%;border-right:2px solid var(--ink)}.stack i:last-child{border:0}
+.s0{background:var(--blue)}.s1{background:var(--mint)}.s2{background:var(--y)}.s3{background:#e4e4e0}.g0{background:var(--mint)}.g1{background:var(--y)}.g2{background:#e4e4e0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}
+.legend b{display:inline-block;width:11px;height:11px;border:1.5px solid var(--ink);border-radius:3px;vertical-align:-2px;margin-right:4px}
+.meter{height:12px;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}
+.pict{display:flex;gap:4px;flex-wrap:wrap}.pict span{color:#ccc;display:inline-flex}.pict span.on{color:var(--ink)}.pict span.bad{color:var(--bad)}
+.insight{display:flex;flex-direction:column;gap:10px}
+.insight p{margin:0;font-weight:700;font-size:16px}
+.step{margin-bottom:14px}.step.done{background:#f6f6f4}
+.step .ph{display:flex;gap:8px;align-items:center;font-weight:800;font-size:16px}
+.step .ph .tick{margin-left:auto}
+.note{display:flex;gap:8px;align-items:flex-start;border:2px dashed var(--ink);border-radius:8px;padding:10px;margin-bottom:14px;background:#fff}
+.hbar{display:grid;grid-template-columns:128px 1fr 44px;gap:12px;align-items:center;margin-bottom:8px;cursor:pointer}
+.hbar:active{transform:translate(2px,2px)}
+.hbar .l{display:flex;gap:6px;align-items:center;font-weight:600;white-space:nowrap}
+.table{width:100%;border-collapse:collapse;font-size:14px}.table td,.table th{padding:7px 8px;vertical-align:top;text-align:left}.table th{font-size:12px;color:var(--mut)}
+.table tr.tap td:first-child{font-weight:700}
+.legend2{display:flex;gap:6px;align-items:center}
+@media(max-width:520px){.hbar{grid-template-columns:118px 1fr 40px}header{flex-wrap:wrap}.who{order:3;width:100%}.who select{flex:1;max-width:none}.logo{font-size:17px}.big{font-size:24px}}
+</style></head><body>
+<header><div class="logo" id="logo"></div><div class="who" id="userbox"></div></header>
+<main id="app"></main>
+<div class="bar" id="bar" style="display:none"><div id="barin"></div></div>
+<script>
+/* ---------- one icon set (Lucide-style, 24px stroke) ---------- */
+const P={
+store:'<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-2-.8 2.7 2.7 0 0 1-4 0 2.7 2.7 0 0 1-4 0 2.7 2.7 0 0 1-2 .8 2 2 0 0 1-2-2V7"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',left:'<path d="m15 18-6-6 6-6"/>',
+up:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',down:'<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+rupee:'<path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/>',
+box:'<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+nav:'<polygon points="3 11 22 2 13 21 11 13 3 11"/>',
+clip:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+cal:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+chart:'<line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/>',
+user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+wall:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/>',
+list:'<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
+logo:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',lock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',map:'<path d="M14.1 5.55a2 2 0 0 0 1.79 0l3.66-1.83A1 1 0 0 1 21 4.62v12.76a1 1 0 0 1-.55.9l-4.55 2.28a2 2 0 0 1-1.79 0l-4.21-2.1a2 2 0 0 0-1.79 0l-3.66 1.83A1 1 0 0 1 3 19.38V6.62a1 1 0 0 1 .55-.9l4.55-2.27a2 2 0 0 1 1.79 0z"/><path d="M15 5.76v15"/><path d="M9 3.24v15"/>',ext:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>'};
+const I=(n,s=18)=>`<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]||''}</svg>`;
+
+const $=s=>document.querySelector(s);
+const api=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(async r=>{const j=await r.json();if(r.status==401&&!p.startsWith('/api/login')){loginView('Please sign in');throw new Error('401')}return j});
+const rs=n=>'₹'+(n>=1e7?(n/1e7).toFixed(1)+'Cr':n>=1e5?(n/1e5).toFixed(1)+'L':n>=1e3?Math.round(n/1e3)+'k':n);
+const TIER={A:'Top',B:'Mid',C:'Small',X:'No sales'};
+const STAT={verified:'Verified',partial:'Partial',unverified:'Unverified',learned:'Pin saved',open:'Open'};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const LAB={review:['chart','Review'],blocker:['alert','Holding back'],help:['box','Our help'],collect:['rupee','Collection'],order:['clip','Next order']};
+let S={bdm:null,beat:null,day:0,tab:'beat',visit:null,det:null,answers:{},sim:null,bdms:[]};
+
+/* ---------- visual helpers ---------- */
+function bars(series){const mx=Math.max(...series.map(s=>s.value),1),n=series.length,w=300/n;
+return `<svg viewBox="0 0 300 130" width="100%" role="img" aria-label="Billing by month">${series.map((s,i)=>{const h=Math.max(2,s.value/mx*80),x=i*w+6,last=i==n-1;
+return `<rect x="${x}" y="${100-h}" width="${w-14}" height="${h}" rx="3" fill="${last?'#3a4cf0':'#fff'}" stroke="#111" stroke-width="2"/><text x="${x}" y="${94-h}" font-size="10" font-weight="700" fill="#111">${s.value?rs(s.value):'–'}</text><text x="${x}" y="118" font-size="11" fill="#666">${MON[+s.month.slice(5)-1]}</text>`}).join('')}</svg>`}
+function spark(v){const mx=Math.max(...v,1),pts=v.map((y,i)=>`${i*11+2},${22-y/mx*20}`).join(' ');return `<svg viewBox="0 0 58 24" width="58" height="24"><polyline points="${pts}" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+function pips(n){return `<span class="pips" title="Worth a visit">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'f':''}"></i>`).join('')}</span>`}
+function donut(p,label){const r=44,c=2*Math.PI*r;return `<svg viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="#e4e4e0" stroke-width="16"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="#3a4cf0" stroke-width="16" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" font-size="24" font-weight="800">${p}%</text></svg>`}
+function stack(parts,c){c=c||"s";return `<div class="stack">${parts.map((p,i)=>`<i class="${c}${i}" style="width:${p}%" title="${p}%"></i>`).join('')}</div>`}
+function legend(){return `<div class="legend">${['A','B','C','X'].map((t,i)=>`<span><b class="s${i}"></b>${TIER[t]}</span>`).join('')}</div>`}
+function pict(on,total,icon,badIdx){return `<div class="pict">${Array.from({length:total},(_,i)=>`<span class="${i<on?(badIdx?'bad':'on'):''}">${I(icon,26)}</span>`).join('')}</div>`}
+const mapq=o=>o.lat!=null?`${o.lat},${o.lon}`:`${o.name} ${o.town} Tamil Nadu`;
+const gm=o=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapq(o));
+function gmRoute(outs){const q=outs.map(mapq);return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(q[q.length-1])+(q.length>1?'&waypoints='+q.slice(0,-1).map(encodeURIComponent).join('%7C'):'')}
+function dayMap(outs){return `<div id="mapbox">${mapHTML(outs)}</div>`}
+function mapHTML(outs){const i=Math.min(S.stop||0,outs.length-1),o=outs[i];
+return `<div class="card"><iframe class="gmap" title="Google Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(mapq(o))}&z=15&output=embed"></iframe>
+<div class="row" style="margin-top:10px"><span class="t grow">${i+1}. ${o.name}</span><a class="chip" target="_blank" rel="noopener" href="${gm(o)}">${I('ext',13)}Open</a></div>
+<div class="pick">${outs.map((x,k)=>`<button class="${k==i?'on':''}" onclick="selStop(${k})">${k+1}</button>`).join('')}</div>
+<a class="btn" style="margin-top:12px;text-decoration:none" target="_blank" rel="noopener" href="${gmRoute(outs)}">${I('map')}Route in Google Maps</a></div>`}
+function selStop(k){S.stop=k;$('#mapbox').innerHTML=mapHTML(S.beat.plan[S.day].outlets)}
+const delta=(ch)=>ch==null?'':`<span class="${ch<0?'down':'up'}" style="font-weight:700">${I(ch<0?'down':'up',15)} ${Math.abs(ch)}%</span>`;
+
+document.addEventListener('error',e=>{const t=e.target;if(t.classList&&t.classList.contains('photo')&&!t.dataset.f){t.dataset.f=1;t.src='/img/bdm/default.svg'}},true);
+/* ---------- shell ---------- */
+$('#logo').innerHTML=I('logo',22)+'Intersect';
+async function boot(){const r=await fetch('/api/me');if(!r.ok)return loginView();S.me=await r.json();enter()}
+function enter(){const m=S.me;S.bdm=m.bdm;$('#userbox').innerHTML=`${m.role=='bdm'?av(m.photo,m.bdm,'sm'):`<span class="chip dark">${I('chart',13)}Owner</span>`}<button class="btn sm alt" onclick="logout()">${I('logout',16)}Sign out</button>`;m.role=='bdm'?loadBeat():owner()}
+async function logout(){stopTimer();await api('/api/logout',{});S.me=null;loginView()}
+async function loginView(msg){$('#userbox').innerHTML='';bar();$('#app').className='';
+$('#app').innerHTML=`<div class="hero" style="background-image:url(/img/hero-bdm.jpg)"><div class="in"><div><h1>Sign in</h1></div></div></div>
+<div class="sec">${I('lock')}Account</div><form class="card" onsubmit="return doLogin()"><label class="k" for="lu">Username</label><input id="lu" autocomplete="username" autocapitalize="characters" placeholder="BDM001 or owner"><label class="k" for="lp" style="display:block;margin-top:12px">Password</label><input id="lp" type="password" autocomplete="current-password">
+<div id="lerr" class="down" style="margin-top:8px;font-weight:700">${msg||''}</div><button class="btn" style="margin-top:12px">${I('lock')}Sign in</button></form>`}
+function fillUser(u){$('#lu').value=u;$('#lp').focus()}
+async function doLogin(){const r=await fetch('/api/login',{method:'POST',body:JSON.stringify({username:$('#lu').value,password:$('#lp').value})});const j=await r.json();if(!r.ok){$('#lerr').textContent=j.error;return false}S.me=j;enter();return false}
+function av(photo,code,cls){return `<span class="av" title="Change photo" onclick="pickPhoto(event,'${code}')"><img class="photo ${cls||''}" data-av="${code}" src="${photo}" alt="Photo"><span class="cam">${I('camera',12)}</span></span>`}
+function pickPhoto(ev,code){ev&&ev.stopPropagation();const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;const blob=await square(f);const r=await fetch('/api/photo?bdm='+code,{method:'POST',body:blob,headers:{'Content-Type':'image/jpeg'}});const j=await r.json();if(j.error){alert(j.error);return}document.querySelectorAll(`img[data-av="${code}"]`).forEach(x=>{delete x.dataset.f;x.src=j.photo});if(S.me&&S.me.bdm==code)S.me.photo=j.photo};i.click()}
+function square(f){return new Promise(res=>{const img=new Image();img.onload=()=>{const s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=320;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,320,320);c.toBlob(res,'image/jpeg',.88)};img.src=URL.createObjectURL(f)})}
+function bar(html){const b=$('#bar');if(!html){b.style.display='none';return}b.style.display='block';$('#barin').innerHTML=html}
+
+/* keep the action bar above the on-screen keyboard */
+if(window.visualViewport){const f=()=>{const v=visualViewport;$('#bar').style.bottom=Math.max(0,innerHeight-v.height-v.offsetTop)+'px'};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f)}
+document.addEventListener('focusin',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),250)});
+
+/* ---------- BDM ---------- */
+async function loadBeat(){stopTimer();S.bdm=S.me.bdm;S.beat=await api('/api/beat');S.visit=null;S.stop=0;S.day=Math.max(0,(S.beat.active_day||1)-1);$('#app').className='';bar();beatView()}
+function card(o,i){return `<div class="card tap" onclick="openOutlet('${o.code}')"><div class="row top"><span>${I('store',22)}</span><div class="grow"><div class="t">${i!=null?(i+1)+'. ':''}${o.name}</div><div class="m">${o.type} · ${o.owner}</div></div><div style="text-align:left">${spark(o.spark)}</div></div>
+<div class="row" style="margin-top:10px;justify-content:space-between"><span class="chip ${o.tier=='A'?'dark':''}">${TIER[o.tier]}</span>${o.shared_wall?`<span class="chip">${I('wall',13)}Shared wall</span>`:''}${S.beat.done_today.includes(o.code)?`<span class="chip up">${I('check',13)}Done</span>`:''}<span class="grow"></span><b>${rs(o.cur)}</b>${delta(o.change_pct)}${pips(o.pips)}</div>
+${o.reasons[0]?`<div class="m" style="margin-top:8px">${o.reasons[0]}</div>`:''}</div>`}
+function beatView(){const b=S.beat,s=b.summary,tot=s.billing+s.lapsed+s.never,pl=b.plan[S.day];
+const ch=s.prev?Math.round((s.cur-s.prev)/s.prev*100):null,mx=Math.max(s.cur,s.prev,1);
+const tabs=[['beat','nav','Beat'],['mine','clipboard','Visits']];
+$('#app').innerHTML=`<div class="hero" style="background-image:url(/img/hero-bdm.jpg)"><div class="in">${av(b.bdm.photo,b.bdm.code,"")}<div><h1>${b.bdm.name}</h1><div class="sub">${b.bdm.territory} · ${b.today_text}</div></div></div></div>
+<div class="sec">${I('chart')}This month</div>
+<div class="grid"><div class="card"><div class="k">Billing</div><div class="big">${rs(s.cur)}</div><div style="margin:4px 0 10px">${delta(ch)} <span class="m">vs last month</span></div>
+<div class="m">This month</div><div class="meter"><i style="width:${s.cur/mx*100}%"></i></div><div class="m" style="margin-top:6px">Last month</div><div class="meter"><i style="width:${s.prev/mx*100}%;background:#999"></i></div></div>
+<div class="card"><div class="k">Outlets</div><div class="big">${tot}</div><div style="margin:10px 0 0">${stack([s.billing/tot*100,s.lapsed/tot*100,s.never/tot*100],"g")}</div>
+<div class="legend"><span><b class="g0"></b>Buying ${s.billing}</span><span><b class="g1"></b>Lapsed ${s.lapsed}</span><span><b class="g2"></b>Never ${s.never}</span></div></div></div>
+<div class="seg" style="margin:var(--gap) 4px 0 0">${tabs.map(t=>`<button class="${S.tab==t[0]?'on':''}" style="flex:1" onclick="S.tab='${t[0]}';beatView()">${I(t[1]=='clipboard'?'clip':t[1],16)}${t[2]}</button>`).join('')}</div>
+<div id="tabbody"></div>`;
+if(S.tab=='beat')$('#tabbody').innerHTML=`<div class="sec">${I('route')}Day plan</div><div class="row" style="margin-bottom:12px;flex-wrap:wrap">${b.plan.map((d,i)=>`<button class="btn sm ${i==S.day?'':'alt'}" onclick="S.day=${i};S.stop=0;beatView()">${d.completed?I('check',14):!d.unlocked?I('lock',14):''}Day ${d.day}</button>`).join('')}</div>${!pl.unlocked?`<div class="note">${I('lock',20)}<div><b>Day ${pl.day} locked</b><div class="m">Finish Day ${b.active_day} before starting Day ${pl.day} visits. You can still view the map and outlets.</div></div></div>`:''}${pl.outlets.length?`<div style="margin:0 4px 14px 0">${dayMap(pl.outlets)}</div>${pl.outlets.map(card).join('')}`:`<div class="card"><div class="row">${I('check',22)}<b>Day ${pl.day} completed</b></div><div class="m" style="margin-top:6px">All ${pl.total} outlets finished. Check the Visits tab to see your recorded entries.</div></div>`}`;
+else mine()}
+async function mine(){const v=await api('/api/myvisits?bdm='+S.bdm);$('#tabbody').innerHTML=`<div class="sec">${I('clip')}My visits</div>`+(v.length?v.map(x=>`<div class="card"><div class="row"><div class="grow"><div class="t">${x.name}</div><div class="m">${x.when}</div></div><span class="chip ${x.status=='verified'?'dark':''}">${STAT[x.status]||x.status}</span></div><div class="row" style="margin-top:10px">${pips(x.items_done)}<span class="m">${x.dur||(x.mins+' min')}</span><span class="grow"></span><span class="m">Order</span><b>${rs(x.order_value)}</b><span class="m">Paid</span><b>${rs(x.collected)}</b></div></div>`).join(''):`<div class="card m">No visits yet. Open an outlet and start one.</div>`)}
+async function openOutlet(c){stopTimer();S.det=await api('/api/outlet?code='+c);S.answers={};S.visit=null;S.sim=null;S.ou=S.ov=S.col=S.nd=null;window.scrollTo(0,0);outletView()}
+function outletView(){const d=S.det,o=d.outlet,ch=o.change_pct;
+$('#app').innerHTML=`<button class="back" onclick="${S.visit&&!S.visit.done?'if(!confirm(\'Leave this visit? Timer will stop.\'))return;':''}stopTimer();beatView();bar()">${I('left')}Beat</button>
+<div class="card"><div class="row top"><span>${I('store',26)}</span><div class="grow"><div class="t" style="font-size:19px">${o.name}</div><div class="m">${o.type} · ${o.town}</div></div><span class="chip ${o.tier=='A'?'dark':''}">${TIER[o.tier]}</span></div>
+<div class="row" style="margin-top:12px;flex-wrap:wrap"><span class="chip">${I('user',13)}${o.owner}</span>${o.phone?`<a class="chip" href="tel:${o.phone}" style="color:inherit;text-decoration:none">${I('phone',13)}${o.phone}</a>`:''}<a class="chip" target="_blank" rel="noopener" href="${gm(o)}" style="color:inherit;text-decoration:none">${I('map',13)}Maps</a><span class="chip">${I('rupee',13)}${o.credit_days==null?'Credit ?':o.credit_days==0?'Cash':o.credit_days+' days'}</span></div></div>
+<div class="sec">${I('chart')}Billing</div>
+<div class="card">${bars(d.series)}<div class="row" style="margin-top:6px"><b>${rs(o.cur)}</b><span class="m">this month</span>${delta(ch)}<span class="grow"></span><span class="m">Importance</span>${pips(o.pips||1)}</div></div>
+${o.reasons.length?`<div class="sec">${I('alert')}Why visit</div><div class="card">${o.reasons.map(r=>`<div style="margin:4px 0">${r}</div>`).join('')}</div>`:''}
+<div id="vbox"></div>`;visitBox()}
+function visitBox(){const d=S.det;
+if(!S.visit){
+if(d.already_done){$('#vbox').innerHTML=`<div class="note">${I('check',22)}<div><b>Visit already recorded</b><div class="m">You have already completed a visit for this outlet.</div></div></div><div class="sec">${I('clock')}Recent</div>${past(d)}`;bar();return}
+const lockNote=d.locked_reason?`<div class="note" id="lockmsg">${I('lock',22)}<div><b>Locked</b><div class="m">${d.locked_reason}</div></div></div>`:'';
+$('#vbox').innerHTML=`${lockNote}${d.neighbours.length?`<div class="note">${I('wall',22)}<div><b>Shared wall</b><div class="m">${d.neighbours.map(n=>n.name+' ('+n.owner+')').join(', ')} is next door. You will confirm whose counter you are at.</div></div></div>`:''}
+<div class="sec">${I('clock')}Recent</div>${past(d)}
+<div class="sec">${I('pin')}Demo spot</div><div class="card"><div class="m">A desktop has no GPS. Pretend to be here:</div><div class="row" style="margin-top:8px"><button class="btn sm alt" onclick="checkin(true,0)">At outlet</button><button class="btn sm alt" onclick="checkin(true,400)">400 m away</button></div></div>`;
+bar(`<button class="btn" onclick="checkin(false)">${I(d.locked_reason?'lock':'pin')}Start visit</button>`)}
+else checklist()}
+function past(d){const rows=[...d.mine.map(m=>`<div class="row" style="margin:6px 0"><span class="t grow">${m.date}</span><span class="chip">${STAT[m.status]||m.status}</span></div>`),...d.legacy.slice(0,3).map(l=>`<div class="row" style="margin:6px 0"><span class="grow">${l.date}<span class="m"> · ${l.purpose||'Visit'}</span></span>${l.credible?'':`<span class="chip warnc">${I('alert',12)}Doubtful</span>`}</div>`)];
+return `<div class="card">${rows.join('')||'<span class="m">No visits on record</span>'}</div>`}
+function fmtSec(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function stopTimer(){if(S.timer){clearInterval(S.timer);S.timer=null}}
+function startTimer(){stopTimer();S.t0=Date.now();const tick=()=>{const t=fmtSec((Date.now()-S.t0)/1000);document.querySelectorAll('.live-t').forEach(e=>e.textContent=t)};tick();S.timer=setInterval(tick,1000)}
+async function checkin(sim,off,conf){const d=S.det,o=d.outlet;
+if(d.locked_reason){alert(d.locked_reason);return}
+let lat,lon;
+if(sim){lat=o.lat;lon=o.lon;if(lat==null){lat=10.9;lon=78.1}lat+=off/111000;S.sim=1;go()}
+else navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{lat=p.coords.latitude;lon=p.coords.longitude;go()},()=>alert('Allow location, or use the demo spot.'),{enableHighAccuracy:true}):alert('No GPS here');
+async function go(){const r=await api('/api/start',{bdm:S.bdm,outlet:o.code,lat,lon,simulated:sim,confirmed_outlet:conf});
+if(r.needs_confirm){bar();$('#vbox').innerHTML=`<div class="sec">${I('wall')}Which counter?</div><div class="card"><div class="m">${r.message}</div><div class="pick" style="flex-direction:column">${r.candidates.map(c=>`<button onclick="${c.code==o.code?`checkin(${!!sim},${off||0},1)`:`switchTo('${c.code}',${!!sim},${off||0})`}"><b>${c.name}</b><div class="m">${c.owner}</div></button>`).join('')}</div></div>`;return}
+if(r.error){alert(r.error);return}S.visit=r;startTimer();checklist()}}
+async function switchTo(c,sim,off){await openOutlet(c);checkin(sim,off,1)}
+function checklist(){const d=S.det,v=S.visit,A=S.answers,has=k=>A[k]!==undefined&&A[k]!=='';
+const curT=fmtSec((Date.now()-(S.t0||Date.now()))/1000);
+const tChip=`<span class="chip dark" style="margin-left:auto">${I('clock',13)}<span class="live-t">${curT}</span></span>`;
+const ban=v.warn?`<div class="note">${I('alert',22)}<div class="grow"><b>Off site</b><div class="m">${v.warn}</div></div>${tChip}</div>`:v.method=='first-visit pin'?`<div class="note">${I('pin',22)}<div class="grow"><b>New pin</b><div class="m">This outlet had no map pin. Your spot is saved.</div></div>${tChip}</div>`:`<div class="note">${I('shield',22)}<div class="grow"><b>Checked in</b><div class="m">${v.dist==null?'':v.dist+' m from the pin · '}${v.method}</div></div>${tChip}</div>`;
+const steps=d.checklist.map((s,i)=>{const [ic,lb]=LAB[s.key];let body='';
+if(s.options)body=`<div class="pick">${s.options.map(x=>`<button class="${A[s.key]==x?'on':''}" onclick="ans('${s.key}',this.textContent)">${x}</button>`).join('')}</div>`;
+else if(s.key=='review')body=`<div class="m">${s.hint}</div><div class="pick">${['Agrees','Disputes','Has reason'].map(x=>`<button class="${A.review==x?'on':''}" onclick="ans('review',this.textContent)">${x}</button>`).join('')}</div>`;
+else if(s.key=='collect')body=`<div class="m">${s.hint}</div><input type="number" min="0" inputmode="numeric" placeholder="₹ collected (0 if none)" value="${S.col??''}" oninput="S.col=this.value;ans('collect',this.value===''?'':'₹'+this.value,1)">`;
+else body=`<div class="m">${s.hint}</div><div class="grid2"><input type="number" min="0" inputmode="numeric" placeholder="Units (0 if none)" value="${S.ou??''}" oninput="S.ou=this.value;ord()"><input type="number" min="0" inputmode="numeric" placeholder="₹ value (0 if none)" value="${S.ov??''}" oninput="S.ov=this.value;ord()"></div>`;
+return `<div class="card step ${has(s.key)?'done':''}"><div class="ph">${I(ic,20)}${lb}<span class="tick">${has(s.key)?I('check',20):''}</span></div><div class="m" style="margin-top:2px">${s.title}</div>${body}</div>`}).join('');
+const n=d.checklist.filter(s=>has(s.key)).length;
+$('#vbox').innerHTML=ban+`<div class="sec">${I('clip')}Checklist <span class="grow"></span>${pips(n)}</div><div id="ferr" class="down" style="font-weight:700;margin-bottom:8px"></div>${steps}<textarea id="note" placeholder="Note (optional)" rows="2">${S.note||''}</textarea>`;
+$('#note').oninput=e=>S.note=e.target.value;
+bar(`<button class="btn" onclick="finish()">${I('check')}Finish visit · <span class="live-t">${curT}</span></button>`)}
+function ans(k,v,keep){S.answers[k]=v;if(!keep){const y=scrollY;checklist();scrollTo(0,y)}else{const n=S.det.checklist.filter(s=>S.answers[s.key]!==undefined&&S.answers[s.key]!=='').length;const p=document.querySelector('#vbox .sec .pips');if(p)p.outerHTML=pips(n);const st=[...document.querySelectorAll('.step')][S.det.checklist.findIndex(s=>s.key==k)];if(st){st.classList.toggle('done',v!=='');st.querySelector('.tick').innerHTML=v!==''?I('check',20):''}}}
+function ord(){const ok=S.ou!==null&&S.ou!==undefined&&S.ou!==''&&S.ov!==null&&S.ov!==undefined&&S.ov!=='';S.answers.order=ok?`${S.ou} units / ₹${S.ov}`:'';ans('order',S.answers.order,1)}
+async function finish(){const d=S.det,err=m=>{const el=$('#ferr');if(el){el.textContent=m;el.scrollIntoView({block:'center',behavior:'smooth'})}else alert(m)};
+if(!S.answers.review)return err('Complete Review before finishing.');
+if(!S.answers.blocker)return err('Complete Holding back before finishing.');
+if(!S.answers.help)return err('Complete Our help before finishing.');
+if(S.col===null||S.col===undefined||S.col==='')return err('Enter amount collected (0 if none).');
+if(S.ou===null||S.ou===undefined||S.ou===''||S.ov===null||S.ov===undefined||S.ov==='')return err('Enter order units and value (0 if none).');
+const r=await api('/api/finish',{visit_id:S.visit.visit_id,answers:S.answers,order_units:S.ou,order_value:S.ov,collected:S.col,note:S.note||''});
+if(r.error){err(r.error);return}
+stopTimer();S.visit.done=1;const g=r.status=='verified';const dur=fmtSec(r.seconds||0);
+$('#vbox').innerHTML=`<div class="sec">${I(g?'shield':'alert')}Visit saved</div><div class="card"><div class="row"><span class="big">${STAT[r.status]}</span><span class="chip dark" style="margin-left:auto">${I('clock',13)}${dur}</span></div><div class="row" style="margin-top:10px">${pips(r.items_done)}<span class="m">5/5 items</span></div><div class="m" style="margin-top:8px">${g?'Counts as a real visit.':r.status=='partial'?'Finished in under 3 minutes — flagged as partial (too quick for a full review).':r.status=='learned'?'Map pin saved for next time.':'You were away from the outlet.'}</div></div>`;
+bar(`<button class="btn" onclick="loadBeat()">${I('left')}Back to beat</button>`);window.scrollTo(0,0);S.ou=S.ov=S.col=S.nd=S.note=null}
+
+/* ---------- Owner ---------- */
+function glanceHTML(o){const live=S.gmode=='live',t=live?o.live:o.totals,tiers=live?o.live.tiers:o.tiers;
+if(live&&!t.rows)return `<div class="card m">No live visits recorded yet. Finish a visit as a BDM and these charts will update immediately.</div>`;
+const trust=t.rows?Math.round(t.credible/t.rows*100):0,A=tiers[0],X=tiers[3],wasted=Math.round(X.visits_pct/10),ot=Math.max(1,t.outlets);
+return `<div class="grid">
+<div class="card insight"><div class="k">Log trust</div><div class="row">${donut(trust)}<div><p>${trust>=75?'Most':trust<50?'Less than half':'About half'} of ${live?'live visits':'the visit log'} hold up.</p><div class="m">${t.credible} of ${t.rows}${!live&&o.new_visits?` · ${o.live.credible}/${o.new_visits} live`:''}</div></div></div></div>
+<div class="card insight"><div class="k">Money vs visits</div><div><div class="m">Billing</div>${stack(tiers.map(x=>x.value_pct))}<div class="m" style="margin-top:8px">Visits</div>${stack(tiers.map(x=>x.visits_pct))}${legend()}</div><p>Top outlets bring ${A.value_pct}% of billing, get ${A.visits_pct}% of visits.</p>${o.totals.live_orders?`<div class="m">Live orders: ${rs(o.totals.live_orders)} · Paid: ${rs(o.totals.live_collected)}</div>`:''}</div>
+<div class="card insight"><div class="k">Wasted visits</div>${pict(wasted,10,'store',1)}<p>${wasted} in 10 visits go to outlets that never buy.</p></div>
+<div class="card insight"><div class="k">${live?'Visited outlets':'Outlets'}</div>${stack([t.billing/ot*100,t.lapsed/ot*100,t.never/ot*100],"g")}<div class="legend"><span><b class="g0"></b>Buying ${t.billing}</span><span><b class="g1"></b>Lapsed ${t.lapsed}</span><span><b class="g2"></b>Never ${t.never}</span></div><p>${live?`${t.outlets} unique outlet${t.outlets==1?'':'s'} visited in tool.`:`Only ${t.billing} of ${t.outlets} bought this month.`}</p></div></div>`}
+function setGmode(m){S.gmode=m;$('#gbox').innerHTML=glanceHTML(S.owner);$('#gm-all').className=m=='all'?'on':'';$('#gm-live').className=m=='live'?'on':''}
+async function owner(){const o=await api('/api/owner'),t=o.totals;S.owner=o;if(!S.gmode)S.gmode='all';
+const top=o.flags.slice(0,8),mx=Math.max(...top.map(f=>f.n),1);
+$('#app').className='wide';bar();
+$('#app').innerHTML=`<div class="hero" style="background-image:url(/img/hero-owner.jpg)"><div class="in"><div style="display:flex;width:64px;height:64px;border:2px solid #fff;border-radius:50%;align-items:center;justify-content:center;flex:none">${I('chart',30)}</div><div><h1>Owner view</h1><div class="sub">Tamil Nadu · 12 BDMs · ${t.outlets} outlets</div></div></div></div>
+<div class="sec">${I('shield')}At a glance<span class="grow"></span><span class="seg"><button id="gm-all" class="${S.gmode=='all'?'on':''}" onclick="setGmode('all')">All (${t.rows})</button><button id="gm-live" class="${S.gmode=='live'?'on':''}" onclick="setGmode('live')">Live (${o.new_visits})</button></span></div>
+<div id="gbox">${glanceHTML(o)}</div>
+<div class="sec">${I('alert')}Log problems</div>
+<div class="card">${top.map(f=>`<div class="hbar" onclick="logRows('${f.key}')" title="${f.text}"><span class="l">${I(f.key=='wall'?'wall':f.key=='short'||f.key=='hours'||f.key=='notime'||f.key=='nodur'?'clock':f.key=='territory'?'pin':'alert',16)}${f.short}</span><div class="meter"><i style="width:${f.n/mx*100}%"></i></div><b>${f.pct}%</b></div>`).join('')}<div class="m">Tap a bar to see the rows.</div></div>
+<div class="sec">${I('user')}BDMs</div>
+<div class="grid">${o.bdms.map(b=>`<div class="card tap" onclick="logRows(null,'${b.code}')"><div class="row"><img class="photo md" src="${b.photo}" alt="${b.name}"><div class="grow"><div class="t">${b.name}</div><div class="m">${b.territory}</div></div>${b.in_tool?`<span class="chip dark">${b.in_tool} live</span>`:''}</div>
+<div class="k" style="margin-top:12px">Log holds up</div><div class="row"><div class="meter grow"><i style="width:${b.credible_pct}%"></i></div><b class="${b.credible_pct<45?'down':''}">${b.credible_pct}%</b></div>
+<div class="k" style="margin-top:10px">Where visits go</div>${stack(b.mix)}
+<div class="k" style="margin-top:10px">Top outlets unseen</div><div class="row"><div class="pict">${Array.from({length:b.a_outlets},(_,i)=>`<span class="${i<b.a_unseen?'bad':'on'}">${I('store',18)}</span>`).join('')}</div><span class="m">${b.a_unseen} of ${b.a_outlets}</span></div></div>`).join('')}</div>
+<div class="m" style="margin:-4px 0 0">${legend()}</div>
+<div class="sec">${I('wall')}Shared walls</div>
+<div class="grid">${o.clusters.map(g=>`<div class="card"><div class="m">${g.territory} · ${g.dist} m apart</div>${g.outlets.map(x=>`<div class="row" style="margin-top:6px">${I('store',16)}<span class="t">${x.name}</span><span class="m">${x.code} · ${x.owner}</span></div>`).join('')}</div>`).join('')}</div>
+${o.blockers.length?`<div class="sec">${I('alert')}Holding back</div><div class="card">${o.blockers.map(b=>`<div class="hbar" style="grid-template-columns:1fr 70px 30px"><span class="t">${b[0]}</span><div class="meter"><i style="width:${b[1]/o.blockers[0][1]*100}%"></i></div><b>${b[1]}</b></div>`).join('')}</div>`:''}
+<div id="logbox"></div>`}
+async function logRows(flag,bdm){const r=await api('/api/log?'+(flag?'flag='+flag:'')+(bdm?'&bdm='+bdm:''));
+$('#logbox').innerHTML=`<div class="sec">${I('list')}Log rows</div><div class="card"><div class="m" style="margin-bottom:6px">Latest 60. Tap a row.</div><div style="overflow-x:auto"><table class="table"><tr><th>When</th><th>Outlet</th><th>Minutes</th><th>Verdict</th></tr>${r.map(x=>`<tr class="tap" onclick="row('${x.id}')" style="box-shadow:none"><td>${x.date}${x.end_time?`<div class="m">Done ${x.end_time}</div>`:''}<div class="m">${x.id} · ${x.bdm}</div></td><td>${x.real_name}${x.logged_name!==x.real_name?`<div class="m">logged: ${x.logged_name||'blank'}</div>`:''}</td><td>${x.dur??'–'}</td><td>${x.credible?`<span class="chip ${x.source=='tool'?'dark':'up'}">${I(x.source=='tool'?'shield':'check',12)}${x.source=='tool'?(STAT[x.status]||'Verified'):'OK'}</span>`:`<span class="chip down">${I('alert',12)}${x.flags[0].short}${x.flags.length>1?' +'+(x.flags.length-1):''}</span>`}</td></tr>`).join('')}</table></div></div><div id="inspect"></div>`;setTimeout(()=>$('#logbox').scrollIntoView(),30)}
+async function row(id){const r=await api('/api/logrow?id='+id),v=r.row,same=v.logged_name==r.outlet.name,tl=v.source=='tool';
+const extra=tl?`<div class="grid2" style="margin-top:10px"><div><div class="k">Review</div><div class="t">${v.answers.review||'–'}</div></div><div><div class="k">Holding back</div><div class="t">${v.answers.blocker||'–'}</div></div>
+<div style="margin-top:10px"><div class="k">Our help</div><div class="t">${v.answers.help||'–'}</div></div><div style="margin-top:10px"><div class="k">Collected</div><div class="t">${rs(v.collected||0)}</div></div>
+<div style="margin-top:10px"><div class="k">Next order</div><div class="t">${v.order_units||0} units · ${rs(v.order_value||0)}</div></div><div style="margin-top:10px"><div class="k">Recorded date</div><div class="t">${v.next_date||'–'}</div></div></div>${v.remarks?`<div class="m" style="margin-top:10px">Note: ${v.remarks}</div>`:''}`:'';
+$('#inspect').innerHTML=`<div class="sec">${I('clip')}Row ${v.id}</div><div class="card"><div class="grid2">
+<div><div class="k">BDM</div><div class="t">${v.bdm} · ${r.bdm_territory}</div></div><div><div class="k">${tl?'Started':'When'}</div><div class="t">${v.date}${v.time?', '+v.time:''}</div></div>
+${tl?`<div style="margin-top:10px"><div class="k">Completed</div><div class="t">${v.end_time||'–'}</div></div><div style="margin-top:10px"><div class="k">Duration</div><div class="t">${v.dur_text||'–'}</div></div>`:''}
+<div style="margin-top:10px"><div class="k">Logged as</div><div class="t">${v.logged_name}</div></div><div style="margin-top:10px"><div class="k">Master says</div><div class="t ${same?'':'down'}">${r.outlet.name}</div></div>
+<div style="margin-top:10px"><div class="k">Outlet area</div><div class="t">${r.outlet.territory}</div></div>${tl?'':`<div style="margin-top:10px"><div class="k">Duration</div><div class="t">${v.dur??'Missing'}</div></div>`}</div>${extra}
+<div class="m" style="margin-top:10px">${TIER[r.outlet.tier]} outlet · ${r.outlet.segment}${r.neighbours.length?' · next door: '+r.neighbours.join(', '):''}</div></div>
+${r.flags.length?r.flags.map(f=>`<div class="note">${I('alert',22)}<div><b>${f.short}</b><div class="m">${f.text}</div></div></div>`).join(''):tl?`<div class="note">${I('shield',22)}<div><b>${STAT[v.status]||'Verified'} in tool</b><div class="m">Checked in via ${v.method}${v.dist_m!=null?' ('+v.dist_m+' m from pin)':''}, server-timed ${v.dur_text}.</div></div></div>`:`<div class="note">${I('shield',22)}<div><b>No flags</b><div class="m">Still self-reported. Nothing proves the BDM was there.</div></div></div>`}`;setTimeout(()=>$('#inspect').scrollIntoView(),30)}
+boot();
+</script></body></html>
